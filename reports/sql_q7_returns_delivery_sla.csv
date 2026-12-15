@@ -1,0 +1,4 @@
+delivery_mode,orders,avg_delivery_days,returned_orders,return_rate_pct,avg_rating,total_sales
+Standard,4249,5.65,536,12.61,3.07,46995718.32
+Express,2055,5.63,255,12.41,3.11,21716641.57
+Same-Day,696,5.77,89,12.79,3.11,8018829.38

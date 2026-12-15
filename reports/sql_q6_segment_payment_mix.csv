@@ -1,0 +1,16 @@
+customer_segment,payment_method,orders,total_sales,total_profit,avg_order_value
+Consumer,UPI,781,8934538.17,2941144.58,11439.87
+Consumer,Cash on Delivery,782,8886337.81,2918970.29,11363.6
+Consumer,Debit Card,795,8623502.88,2856497.56,10847.17
+Consumer,Credit Card,732,7886213.08,2578606.95,10773.52
+Consumer,Net Banking,750,7388304.39,2408357.98,9851.07
+Corporate,Cash on Delivery,420,5081028.08,1629864.22,12097.69
+Corporate,Net Banking,462,4757273.87,1530670.81,10297.13
+Corporate,UPI,427,4706746.42,1539824.39,11022.83
+Corporate,Debit Card,417,4661168.82,1556983.95,11177.86
+Corporate,Credit Card,388,4344985.29,1407914.56,11198.42
+Home Office,Credit Card,217,2401948.9,807544.87,11068.89
+Home Office,Net Banking,221,2366990.57,773039.98,10710.36
+Home Office,Cash on Delivery,206,2308128.44,747650.04,11204.51
+Home Office,Debit Card,205,2211566.28,710644.23,10788.13
+Home Office,UPI,197,2172456.27,720168.25,11027.7

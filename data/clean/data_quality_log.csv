@@ -1,0 +1,14 @@
+Stage,Rule_Applied,Rows_Affected,Notes
+01_Raw_Ingestion,Loaded raw retail CSV rows,7084,24 source columns
+02_Exact_Duplicates,Drop identical rows across all 24 columns (keep='first'),61,Remaining rows: 7023
+03_Region_Standardization,"Map casing/typo variants (north, NORTH, Nort, Sth, west, east) to 4 canonical Regions",159,"Standardized to North, South, East, West"
+04_Gender_Standardization,Map M/F/lowercase/uppercase variants to Male/Female,267,"Standardized to Male, Female"
+05_Order_Date_Normalization,"Parse YYYY-MM-DD, DD-Mon-YYYY, DD/MM/YYYY, MM-DD-YYYY to ISO date; drop unparseable",483,Unparseable dropped: 0
+06_Delivery_Date_Normalization,Parse mixed Delivery_Date formats; preserve NULLs as missing delivery SLA,574,Non-ISO normalized: 469; Missing Delivery_Date: 105
+07_Normalized_ID_Duplicates,Drop remaining duplicate Transaction_IDs revealed after Region/Gender/Date normalization,23,Unique valid transactions retained: 7000
+08_Negative_Zero_Amounts,"Drop rows with NULL/non-positive Quantity, Unit_Price, Sales, or negative Cost",0,Ensures clean revenue & unit metrics
+09_Discount_Imputation_Repair,Repair NULL or out-of-bounds (<0 or >1) Discount using 1 - Sales/(Quantity*Unit_Price),76,Preserves 100% Sales parity while fixing corrupted Discount values
+10_Age_Outlier_Imputation,Nullify out-of-range Age (<15 or >100) and impute missing Age with median,146,Outliers fixed: 6; total imputed: 146
+11_Income_Imputation,Impute missing Income with median customer income,245,"Median imputed: 49,005.17"
+12_Feedback_Imputation,Impute missing Customer_Rating with median and Satisfaction_Level with 'Unknown',595,Ratings imputed: 420; Satisfaction imputed: 175
+13_Delivery_SLA_Check,Compute Delivery_Days and set negative delivery intervals (<0) to NULL,15,Valid clean rows ready for Star Schema: 7000

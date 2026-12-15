@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Performance Dashboard | Lucky Tiwari — HCL Career Shaper</title>
+  <style>
+    :root {
+      --navy: #0F2942;
+      --navy-dark: #091B2E;
+      --blue: #1E6BB8;
+      --teal: #0D9488;
+      --amber: #D97706;
+      --coral: #DC2626;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #F8FAFC;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      padding-bottom: 14px;
+    }
+    .brand-tag {
+      font-size: 10.5px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #38BDF8;
+      font-weight: 700;
+    }
+    .brand h1 {
+      font-size: 18px;
+      margin-top: 4px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .brand p {
+      font-size: 11.5px;
+      color: #94A3B8;
+      margin-top: 4px;
+    }
+    .nav-group { display: flex; flex-direction: column; gap: 6px; }
+    .nav-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94A3B8;
+      margin-bottom: 2px;
+    }
+    .nav-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #E2E8F0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.14); }
+    .nav-btn.active {
+      background: var(--blue);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(30,107,184,0.35);
+    }
+    .slicers {
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slicer-item label {
+      display: block;
+      font-size: 11.5px;
+      color: #CBD5E1;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .slicer-item select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(15, 23, 42, 0.75);
+      color: #F8FAFC;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .reset-btn {
+      margin-top: 4px;
+      background: rgba(13, 148, 136, 0.25);
+      border: 1px solid #14B8A6;
+      color: #CCFBF1;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: rgba(13, 148, 136, 0.45); }
+    .status-pill {
+      margin-top: auto;
+      background: rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #CBD5E1;
+      line-height: 1.5;
+    }
+    .status-pill strong { color: #34D399; }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 20px 24px 28px;
+      overflow-x: hidden;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .topbar h2 { font-size: 22px; color: var(--navy); font-weight: 700; }
+    .topbar p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .badge.pass { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 780px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 13px 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card:nth-child(2) { border-top-color: var(--teal); }
+    .kpi-card:nth-child(3) { border-top-color: var(--navy); }
+    .kpi-card:nth-child(4) { border-top-color: #6366F1; }
+    .kpi-card:nth-child(5) { border-top-color: var(--amber); }
+    .kpi-card:nth-child(6) { border-top-color: var(--coral); }
+    .kpi-title { font-size: 11.5px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); margin: 5px 0 3px; }
+    .kpi-sub { font-size: 11.5px; color: var(--teal); font-weight: 600; }
+
+    /* Panels */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1100px) { .grid-2, .grid-eq { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .panel-title { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+    .panel-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; max-height: 430px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    thead th {
+      position: sticky; top: 0;
+      background: var(--navy); color: #FFFFFF;
+      text-align: left; padding: 9px 10px; font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody td { padding: 8px 10px; border-bottom: 1px solid #EEF2F7; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    tbody tr:hover { background: #EFF6FF; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+    }
+    .pill-pass { background: #DCFCE7; color: #166534; }
+    .pill-no { background: #E0F2FE; color: #075985; }
+    .pill-yes { background: #FEE2E2; color: #991B1B; }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .search-box {
+      padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 7px; font-size: 13px; width: 320px; max-width: 100%;
+    }
+    .btn-primary {
+      background: var(--blue); color: #FFFFFF; border: none; padding: 8px 14px;
+      border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--navy); }
+    .drill-chip {
+      background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed; pointer-events: none; display: none;
+      background: rgba(15, 23, 42, 0.94); color: #FFFFFF;
+      padding: 8px 11px; border-radius: 6px; font-size: 11.5px; line-height: 1.45;
+      z-index: 999; box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-tag">HCL Career Shaper • BI</div>
+      <h1>Sales Performance Dashboard</h1>
+      <p>Lucky Tiwari | Roll: 2500321530106<br>CSE-AIML (2nd Year, 3rd Sem)</p>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Dashboard Pages</div>
+      <button class="nav-btn active" data-tab="overview">1. Executive Overview</button>
+      <button class="nav-btn" data-tab="regional">2. Regional & Category Drill-Down</button>
+      <button class="nav-btn" data-tab="explorer">3. Order Explorer & Export</button>
+      <button class="nav-btn" data-tab="quality">4. Data Quality & SQL Parity</button>
+    </div>
+
+    <div class="slicers">
+      <div class="nav-label">Interactive Slicers</div>
+      <div class="slicer-item">
+        <label for="slicerYear">Order Year</label>
+        <select id="slicerYear"><option value="ALL">All Years (2023–2024)</option></select>
+      </div>
+      <div class="slicer-item">
+        <label for="slicerRegion">Region</label>
+        <select id="slicerRegion"><option value="ALL">All Regions (4)</option></select>
+      </div>
+      <div class="slicer-item">
+        <label for="slicerCategory">Product Category</label>
+        <select id="slicerCategory"><option value="ALL">All Categories (5)</option></select>
+      </div>
+      <div class="slicer-item">
+        <label for="slicerSegment">Customer Segment</label>
+        <select id="slicerSegment"><option value="ALL">All Segments (3)</option></select>
+      </div>
+      <button class="reset-btn" id="resetBtn">Reset All Slicers</button>
+    </div>
+
+    <div class="status-pill" id="sidebarStatus">
+      Loading dataset...
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2>Retail & E-Commerce Sales Analytics</h2>
+        <p>Cleaned Star Schema (7,000 verified orders) • Oracle SQL & Power BI Compatible Architecture</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge">Raw: 7,084 → Clean: 7,000</span>
+        <span class="badge pass">CSV ↔ SQL Parity: 0.00% Variance</span>
+      </div>
+    </div>
+
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- TAB 1: EXECUTIVE OVERVIEW -->
+    <section class="tab-pane active" id="tab-overview">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Monthly Sales & Profit Trend</div>
+            <div class="panel-sub">Hover bars/points for MoM details</div>
+          </div>
+          <div id="chartMonthly"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Top 10 Products by Revenue</div>
+            <div class="panel-sub">Ranked by Gross Sales (INR)</div>
+          </div>
+          <div id="chartTop10"></div>
+        </div>
+      </div>
+      <div class="grid-eq">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Payment Method Revenue Mix</div>
+            <div class="panel-sub">Orders & Average Order Value</div>
+          </div>
+          <div id="chartPayment"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Delivery Mode SLA & Return Rate</div>
+            <div class="panel-sub">Avg Delivery Days vs. Return %</div>
+          </div>
+          <div id="chartDelivery"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REGIONAL & CATEGORY DRILL-DOWN -->
+    <section class="tab-pane" id="tab-regional">
+      <div class="grid-eq">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Regional Sales & Profit (Click bar to drill down)</div>
+            <div class="panel-sub" id="drillLabel">Showing all regions</div>
+          </div>
+          <div id="chartRegion"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">State-Level Drill-Down (Top States)</div>
+            <button class="drill-chip" id="clearDrillBtn" style="display:none;">Clear Region Drill</button>
+          </div>
+          <div id="chartState"></div>
+        </div>
+      </div>
+      <div class="grid-eq">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Category Revenue & Profit Margin %</div>
+            <div class="panel-sub">5 Retail Product Categories</div>
+          </div>
+          <div id="chartCategory"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Customer Segment Breakdown</div>
+            <div class="panel-sub">Consumer vs. Corporate vs. Home Office</div>
+          </div>
+          <div id="chartSegment"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ORDER EXPLORER -->
+    <section class="tab-pane" id="tab-explorer">
+      <div class="panel">
+        <div class="toolbar">
+          <input type="text" id="searchInput" class="search-box" placeholder="Search Transaction ID, Product, State, or City..." />
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span id="explorerCount" style="font-size:12.5px; color:#64748B;"></span>
+            <button class="btn-primary" id="exportCsvBtn">Export Filtered CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction ID</th><th>Order Date</th><th>Region</th><th>State</th><th>City</th>
+                <th>Segment</th><th>Category</th><th>Product</th><th>Qty</th>
+                <th>Sales (₹)</th><th>Profit (₹)</th><th>Payment</th><th>Returned</th>
+              </tr>
+            </thead>
+            <tbody id="explorerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA QUALITY & RECONCILIATION -->
+    <section class="tab-pane" id="tab-quality">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <div class="panel-title">Cross-Engine Reconciliation (Source CSV ↔ Python ↔ SQL Warehouse ↔ BI View)</div>
+          <div class="panel-sub">Acceptance Criterion: Variance &lt;= 0.1%</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Engine Layer</th><th>Row Count</th><th>Total Sales (₹)</th><th>Total Profit (₹)</th><th>Variance (%)</th><th>Status</th></tr>
+            </thead>
+            <tbody id="recBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">13-Stage Data Quality & Cleansing Audit Log</div>
+          <div class="panel-sub">7,084 raw rows → 7,000 validated Star Schema transactions</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Stage</th><th>Cleansing Rule Applied</th><th>Rows Affected</th><th>Audit Notes</th></tr>
+            </thead>
+            <tbody id="dqBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip"></div>
+
+  <script src="./dashboard_data.js"></script>
+  <script>
+    const DATA = window.DASHBOARD_DATA;
+    const L = DATA.lookups;
+    const ROWS = DATA.rows;
+    // Row indices: 0:txn, 1:ym_i, 2:reg_i, 3:st_i, 4:cat_i, 5:prod_i, 6:seg_i, 7:pay_i, 8:deliv_i, 9:qty, 10:sales, 11:profit, 12:is_ret, 13:rating, 14:deliv_days, 15:cust, 16:city, 17:order_date
+
+    let activeRegionDrill = null;
+    const tip = document.getElementById('tooltip');
+
+    function showTip(evt, html) {
+      tip.innerHTML = html;
+      tip.style.display = 'block';
+      tip.style.left = Math.min(window.innerWidth - 220, evt.clientX + 14) + 'px';
+      tip.style.top = Math.min(window.innerHeight - 90, evt.clientY + 14) + 'px';
+    }
+    function hideTip() { tip.style.display = 'none'; }
+
+    function fmtINR(v) {
+      if (Math.abs(v) >= 1e7) return '₹' + (v / 1e7).toFixed(2) + ' Cr';
+      if (Math.abs(v) >= 1e5) return '₹' + (v / 1e5).toFixed(2) + ' L';
+      return '₹' + v.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+    function fmtFullINR(v) {
+      return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Populate Slicers
+    const years = [...new Set(L.year_months.map(ym => ym.slice(0, 4)))];
+    years.forEach(y => slicerYear.add(new Option(y, y)));
+    L.regions.forEach((r, i) => slicerRegion.add(new Option(r, String(i))));
+    L.categories.forEach((c, i) => slicerCategory.add(new Option(c, String(i))));
+    L.segments.forEach((s, i) => slicerSegment.add(new Option(s, String(i))));
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function getFilteredRows() {
+      const yVal = slicerYear.value;
+      const rVal = slicerRegion.value;
+      const cVal = slicerCategory.value;
+      const sVal = slicerSegment.value;
+      return ROWS.filter(r => {
+        if (yVal !== 'ALL' && !L.year_months[r[1]].startsWith(yVal)) return false;
+        if (rVal !== 'ALL' && String(r[2]) !== rVal) return false;
+        if (cVal !== 'ALL' && String(r[4]) !== cVal) return false;
+        if (sVal !== 'ALL' && String(r[6]) !== sVal) return false;
+        return true;
+      });
+    }
+
+    function renderKPIs(rows) {
+      const n = rows.length;
+      let sales = 0, profit = 0, netSales = 0, units = 0, returns = 0, ratingSum = 0, dDays = 0, dCnt = 0;
+      const custSet = new Set();
+      for (const r of rows) {
+        sales += r[10];
+        profit += r[11];
+        if (r[12] === 0) netSales += r[10]; else returns++;
+        units += r[9];
+        ratingSum += r[13];
+        if (r[14] !== null) { dDays += r[14]; dCnt++; }
+        custSet.add(r[15]);
+      }
+      const margin = sales ? (profit / sales * 100) : 0;
+      const aov = n ? (sales / n) : 0;
+      const retRate = n ? (returns / n * 100) : 0;
+      const avgRating = n ? (ratingSum / n) : 0;
+      const avgDeliv = dCnt ? (dDays / dCnt) : 0;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="kpi-title">Total Gross Sales</div><div class="kpi-val">${fmtINR(sales)}</div><div class="kpi-sub">${n.toLocaleString()} orders</div></div>
+        <div class="kpi-card"><div class="kpi-title">Total Profit</div><div class="kpi-val">${fmtINR(profit)}</div><div class="kpi-sub">${margin.toFixed(2)}% profit margin</div></div>
+        <div class="kpi-card"><div class="kpi-title">Average Order Value</div><div class="kpi-val">${fmtINR(aov)}</div><div class="kpi-sub">${units.toLocaleString()} units sold</div></div>
+        <div class="kpi-card"><div class="kpi-title">Net Sales (Excl. Returns)</div><div class="kpi-val">${fmtINR(netSales)}</div><div class="kpi-sub">${custSet.size.toLocaleString()} active customers</div></div>
+        <div class="kpi-card"><div class="kpi-title">Return Rate</div><div class="kpi-val">${retRate.toFixed(2)}%</div><div class="kpi-sub">${returns.toLocaleString()} returned orders</div></div>
+        <div class="kpi-card"><div class="kpi-title">Rating & Delivery SLA</div><div class="kpi-val">${avgRating.toFixed(2)} ★</div><div class="kpi-sub">${avgDeliv.toFixed(2)} avg delivery days</div></div>
+      `;
+      document.getElementById('sidebarStatus').innerHTML =
+        `<strong>Active Scope:</strong> ${n.toLocaleString()} / 7,000 orders<br><strong>Sales:</strong> ${fmtFullINR(sales)}`;
+    }
+
+    function renderMonthlyChart(rows) {
+      const map = new Map();
+      L.year_months.forEach((ym, i) => map.set(i, { ym, sales: 0, profit: 0, orders: 0 }));
+      for (const r of rows) {
+        const m = map.get(r[1]);
+        m.sales += r[10]; m.profit += r[11]; m.orders++;
+      }
+      const data = [...map.values()].filter(d => d.orders > 0);
+      const W = 640, H = 260, padL = 56, padR = 16, padT = 18, padB = 46;
+      const cw = W - padL - padR, ch = H - padT - padB;
+      const maxS = Math.max(...data.map(d => d.sales), 1) * 1.12;
+      const bw = cw / Math.max(data.length, 1);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;">`;
+      for (let g = 0; g <= 4; g++) {
+        const y = padT + ch - (g / 4) * ch;
+        const val = (g / 4) * maxS;
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3,3"/>`;
+        svg += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748B">${fmtINR(val)}</text>`;
+      }
+      let pts = [];
+      data.forEach((d, idx) => {
+        const x = padL + idx * bw + bw * 0.16;
+        const w = Math.max(bw * 0.68, 4);
+        const h = (d.sales / maxS) * ch;
+        const y = padT + ch - h;
+        const cx = x + w / 2;
+        const py = padT + ch - (d.profit / maxS) * ch;
+        pts.push(`${cx},${py}`);
+        svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#1E6BB8" opacity="0.88"
+          onmousemove="showTip(event, '<b>${d.ym}</b><br>Sales: ${fmtFullINR(d.sales)}<br>Profit: ${fmtFullINR(d.profit)}<br>Orders: ${d.orders}')"
+          onmouseleave="hideTip()"/>`;
+        if (idx % 2 === 0 || data.length <= 12) {
+          svg += `<text x="${cx}" y="${H - 26}" text-anchor="end" transform="rotate(-35 ${cx} ${H - 26})" font-size="9.5" fill="#475569">${d.ym}</text>`;
+        }
+      });
+      if (pts.length > 1) {
+        svg += `<polyline fill="none" stroke="#0D9488" stroke-width="2.4" points="${pts.join(' ')}"/>`;
+      }
+      data.forEach((d, idx) => {
+        const cx = padL + idx * bw + bw * 0.5;
+        const py = padT + ch - (d.profit / maxS) * ch;
+        svg += `<circle cx="${cx}" cy="${py}" r="3.4" fill="#0D9488" stroke="#FFFFFF" stroke-width="1"
+          onmousemove="showTip(event, '<b>${d.ym} Profit</b><br>${fmtFullINR(d.profit)} (${(d.profit/d.sales*100).toFixed(1)}%)')"
+          onmouseleave="hideTip()"/>`;
+      });
+      svg += `</svg>`;
+      document.getElementById('chartMonthly').innerHTML = svg;
+    }
+
+    function renderHBar(containerId, items, colorFn, onClickFn) {
+      const W = 540, rowH = 26, padL = 148, padR = 92, padT = 8, padB = 10;
+      const H = Math.max(items.length * rowH + padT + padB, 90);
+      const cw = W - padL - padR;
+      const maxV = Math.max(...items.map(d => d.sales), 1);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;">`;
+      items.forEach((d, i) => {
+        const y = padT + i * rowH;
+        const w = Math.max((d.sales / maxV) * cw, 2);
+        const col = colorFn(d, i);
+        const cursor = onClickFn ? 'cursor:pointer;' : '';
+        const clickAttr = onClickFn ? `onclick="${onClickFn(d)}"` : '';
+        svg += `<text x="${padL - 8}" y="${y + 16}" text-anchor="end" font-size="11" font-weight="600" fill="#1E293B">${d.label}</text>`;
+        svg += `<rect x="${padL}" y="${y + 4}" width="${w}" height="18" rx="3" fill="${col}" style="${cursor}" ${clickAttr}
+          onmousemove="showTip(event, '<b>${d.label}</b><br>Sales: ${fmtFullINR(d.sales)}<br>Profit: ${fmtFullINR(d.profit)} (${(d.profit/d.sales*100).toFixed(1)}%)<br>Orders: ${d.orders}')"
+          onmouseleave="hideTip()"/>`;
+        svg += `<text x="${padL + w + 6}" y="${y + 16}" font-size="10.5" font-weight="600" fill="#334155">${fmtINR(d.sales)}</text>`;
+      });
+      svg += `</svg>`;
+      document.getElementById(containerId).innerHTML = svg;
+    }
+
+    function renderVisuals(rows) {
+      renderKPIs(rows);
+      renderMonthlyChart(rows);
+
+      // Top 10 Products
+      const prodMap = new Map();
+      for (const r of rows) {
+        if (!prodMap.has(r[5])) prodMap.set(r[5], { label: L.products[r[5]], cat: L.categories[r[4]], sales: 0, profit: 0, orders: 0 });
+        const p = prodMap.get(r[5]);
+        p.sales += r[10]; p.profit += r[11]; p.orders++;
+      }
+      const top10 = [...prodMap.values()].sort((a, b) => b.sales - a.sales || a.label.localeCompare(b.label)).slice(0, 10);
+      const catColors = { Electronics: '#0F2942', Furniture: '#1E6BB8', Clothing: '#0D9488', 'Office Supplies': '#D97706', Grocery: '#64748B' };
+      renderHBar('chartTop10', top10, d => catColors[d.cat] || '#1E6BB8');
+
+      // Payment Mix
+      const payMap = new Map();
+      for (const r of rows) {
+        if (!payMap.has(r[7])) payMap.set(r[7], { label: L.payments[r[7]], sales: 0, profit: 0, orders: 0 });
+        const p = payMap.get(r[7]); p.sales += r[10]; p.profit += r[11]; p.orders++;
+      }
+      renderHBar('chartPayment', [...payMap.values()].sort((a, b) => b.sales - a.sales), () => '#1E6BB8');
+
+      // Delivery Mode Table/Bars
+      const delMap = new Map();
+      for (const r of rows) {
+        if (!delMap.has(r[8])) delMap.set(r[8], { label: L.delivery_modes[r[8]], sales: 0, profit: 0, orders: 0, ret: 0, days: 0, dcnt: 0 });
+        const d = delMap.get(r[8]); d.sales += r[10]; d.profit += r[11]; d.orders++;
+        if (r[12]) d.ret++;
+        if (r[14] !== null) { d.days += r[14]; d.dcnt++; }
+      }
+      const delItems = [...delMap.values()].sort((a, b) => b.sales - a.sales);
+      document.getElementById('chartDelivery').innerHTML = `
+        <table>
+          <thead><tr><th>Mode</th><th>Orders</th><th>Avg SLA</th><th>Return Rate</th><th>Gross Sales</th></tr></thead>
+          <tbody>
+            ${delItems.map(d => `<tr>
+              <td><strong>${d.label}</strong></td>
+              <td>${d.orders.toLocaleString()}</td>
+              <td>${d.dcnt ? (d.days / d.dcnt).toFixed(2) : '-'} days</td>
+              <td>${(d.ret / d.orders * 100).toFixed(2)}%</td>
+              <td>${fmtINR(d.sales)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // Regional + Drill
+      const regMap = new Map();
+      for (const r of rows) {
+        if (!regMap.has(r[2])) regMap.set(r[2], { idx: r[2], label: L.regions[r[2]], sales: 0, profit: 0, orders: 0 });
+        const g = regMap.get(r[2]); g.sales += r[10]; g.profit += r[11]; g.orders++;
+      }
+      const regItems = [...regMap.values()].sort((a, b) => b.sales - a.sales);
+      renderHBar(
+        'chartRegion',
+        regItems,
+        d => (activeRegionDrill === d.idx ? '#0D9488' : '#0F2942'),
+        d => `toggleRegionDrill(${d.idx})`
+      );
+
+      // State Drill-Down
+      const stRows = activeRegionDrill === null ? rows : rows.filter(r => r[2] === activeRegionDrill);
+      document.getElementById('drillLabel').textContent = activeRegionDrill === null ? 'All regions (click bar to drill)' : `Drilled into ${L.regions[activeRegionDrill]} Region`;
+      document.getElementById('clearDrillBtn').style.display = activeRegionDrill === null ? 'none' : 'inline-block';
+
+      const stMap = new Map();
+      for (const r of stRows) {
+        if (!stMap.has(r[3])) stMap.set(r[3], { label: L.states[r[3]], sales: 0, profit: 0, orders: 0 });
+        const s = stMap.get(r[3]); s.sales += r[10]; s.profit += r[11]; s.orders++;
+      }
+      renderHBar('chartState', [...stMap.values()].sort((a, b) => b.sales - a.sales).slice(0, 8), () => '#1E6BB8');
+
+      // Category
+      const catMap = new Map();
+      for (const r of rows) {
+        if (!catMap.has(r[4])) catMap.set(r[4], { label: L.categories[r[4]], sales: 0, profit: 0, orders: 0 });
+        const c = catMap.get(r[4]); c.sales += r[10]; c.profit += r[11]; c.orders++;
+      }
+      renderHBar('chartCategory', [...catMap.values()].sort((a, b) => b.sales - a.sales), d => catColors[d.label] || '#1E6BB8');
+
+      // Segment
+      const segMap = new Map();
+      for (const r of rows) {
+        if (!segMap.has(r[6])) segMap.set(r[6], { label: L.segments[r[6]], sales: 0, profit: 0, orders: 0 });
+        const s = segMap.get(r[6]); s.sales += r[10]; s.profit += r[11]; s.orders++;
+      }
+      renderHBar('chartSegment', [...segMap.values()].sort((a, b) => b.sales - a.sales), () => '#0D9488');
+
+      renderExplorer(rows);
+    }
+
+    window.toggleRegionDrill = function(regIdx) {
+      activeRegionDrill = (activeRegionDrill === regIdx) ? null : regIdx;
+      renderVisuals(getFilteredRows());
+    };
+    document.getElementById('clearDrillBtn').addEventListener('click', () => {
+      activeRegionDrill = null;
+      renderVisuals(getFilteredRows());
+    });
+
+    function renderExplorer(rows) {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const matched = q ? rows.filter(r =>
+        r[0].toLowerCase().includes(q) ||
+        L.products[r[5]].toLowerCase().includes(q) ||
+        L.states[r[3]].toLowerCase().includes(q) ||
+        r[16].toLowerCase().includes(q)
+      ) : rows;
+      document.getElementById('explorerCount').textContent = `Showing top ${Math.min(matched.length, 200)} of ${matched.length.toLocaleString()} orders`;
+      document.getElementById('explorerBody').innerHTML = matched.slice(0, 200).map(r => `
+        <tr>
+          <td><strong>${r[0]}</strong></td><td>${r[17]}</td><td>${L.regions[r[2]]}</td><td>${L.states[r[3]]}</td><td>${r[16]}</td>
+          <td>${L.segments[r[6]]}</td><td>${L.categories[r[4]]}</td><td>${L.products[r[5]]}</td><td>${r[9]}</td>
+          <td>${fmtFullINR(r[10])}</td><td>${fmtFullINR(r[11])}</td><td>${L.payments[r[7]]}</td>
+          <td><span class="pill ${r[12] ? 'pill-yes' : 'pill-no'}">${r[12] ? 'Yes' : 'No'}</span></td>
+        </tr>
+      `).join('');
+      window._currentExplorerRows = matched;
+    }
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = window._currentExplorerRows || [];
+      const header = ['Transaction_ID,Order_Date,Region,State,City,Segment,Category,Product,Quantity,Sales,Profit,Payment_Method,Returned'];
+      const lines = rows.map(r => [r[0], r[17], L.regions[r[2]], L.states[r[3]], r[16], L.segments[r[6]], L.categories[r[4]], L.products[r[5]], r[9], r[10], r[11], L.payments[r[7]], r[12] ? 'Yes' : 'No'].join(','));
+      const blob = new Blob([header.concat(lines).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'sales_performance_filtered.csv';
+      a.click();
+    });
+
+    // Populate Audit & Reconciliation Tab
+    document.getElementById('recBody').innerHTML = DATA.reconciliation.map(r => `
+      <tr>
+        <td><strong>${r.Engine_Layer}</strong></td>
+        <td>${Number(r.Row_Count).toLocaleString()}</td>
+        <td>${fmtFullINR(Number(r.Total_Sales))}</td>
+        <td>${fmtFullINR(Number(r.Total_Profit))}</td>
+        <td>${Number(r.Variance_vs_Clean_Pct).toFixed(6)}%</td>
+        <td><span class="pill pill-pass">${r.Status}</span></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('dqBody').innerHTML = DATA.dq_log.map(r => `
+      <tr>
+        <td><strong>${r.Stage}</strong></td>
+        <td style="white-space:normal; max-width:420px;">${r.Rule_Applied}</td>
+        <td><strong>${Number(r.Rows_Affected).toLocaleString()}</strong></td>
+        <td style="white-space:normal; max-width:340px;">${r.Notes}</td>
+      </tr>
+    `).join('');
+
+    ['slicerYear', 'slicerRegion', 'slicerCategory', 'slicerSegment'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        activeRegionDrill = null;
+        renderVisuals(getFilteredRows());
+      });
+    });
+    document.getElementById('searchInput').addEventListener('input', () => renderExplorer(getFilteredRows()));
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      slicerYear.value = 'ALL'; slicerRegion.value = 'ALL'; slicerCategory.value = 'ALL'; slicerSegment.value = 'ALL';
+      activeRegionDrill = null;
+      renderVisuals(ROWS);
+    });
+
+    renderVisuals(ROWS);
+  </script>
+</body>
+</html>

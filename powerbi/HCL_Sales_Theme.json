@@ -1,0 +1,23 @@
+{
+  "name": "HCL Retail Sales Executive Theme",
+  "dataColors": [
+    "#0F2942",
+    "#1E6BB8",
+    "#0D9488",
+    "#D97706",
+    "#6366F1",
+    "#DC2626",
+    "#475569"
+  ],
+  "background": "#F8FAFC",
+  "foreground": "#0F172A",
+  "tableAccent": "#1E6BB8",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" } } }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E2E8F0" } }, "radius": 8 }]
+      }
+    }
+  }
+}

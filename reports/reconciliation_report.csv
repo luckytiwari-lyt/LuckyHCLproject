@@ -1,0 +1,6 @@
+Engine_Layer,Row_Count,Total_Sales,Total_Profit,Variance_vs_Clean_Pct,Status
+Source CSV (Unique Transactions),7000,76731189.27,25127882.66,0.0,PASS
+Python Clean Star Schema (fact_sales.csv),7000,76731189.27,25127882.66,0.0,PASS
+SQL Warehouse (fact_sales table),7000,76731189.27,25127882.66,0.0,PASS
+SQL BI View (vw_sales_star_mart),7000,76731189.27,25127882.66,0.0,PASS
+SQL Regional Aggregation Rollup,7000,76731189.27,25127882.66,0.0,PASS

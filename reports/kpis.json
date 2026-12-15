@@ -1,0 +1,21 @@
+{
+  "raw_rows": 7084,
+  "clean_orders": 7000,
+  "duplicates_removed": 84,
+  "active_customers": 1576,
+  "total_units_sold": 21068,
+  "total_sales": 76731189.27,
+  "net_sales_excl_returns": 67693428.5,
+  "total_cost": 51603306.61,
+  "total_profit": 25127882.66,
+  "profit_margin_pct": 32.75,
+  "avg_order_value": 10961.6,
+  "avg_discount_pct": 19.99,
+  "avg_customer_rating": 3.09,
+  "return_rate_pct": 12.57,
+  "returned_orders": 880,
+  "avg_delivery_days": 5.65,
+  "date_range_start": "2023-01-01",
+  "date_range_end": "2024-12-31",
+  "max_reconciliation_variance_pct": 0.0
+}

@@ -1,0 +1,6 @@
+product_category,orders,units_sold,total_sales,total_profit,margin_pct,avg_discount_pct,revenue_share_pct
+Electronics,1975,5974,37639557.39,12352219.5,32.82,19.98,49.05
+Furniture,979,2961,26057893.88,8547604.77,32.8,19.38,33.96
+Clothing,1533,4563,7781680.39,2521027.84,32.4,19.88,10.14
+Grocery,1669,5087,2685875.1,874840.19,32.57,20.25,3.5
+Office Supplies,844,2483,2566182.51,832190.36,32.43,20.45,3.34

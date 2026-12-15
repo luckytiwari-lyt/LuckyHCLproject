@@ -1,0 +1,52 @@
+// ============================================================================
+// DAX Measures — Sales Performance Dashboard (Power BI Desktop)
+// ============================================================================
+
+Total Sales = SUM(fact_sales[Sales])
+
+Net Sales Excl Returns =
+CALCULATE(
+    SUM(fact_sales[Sales]),
+    fact_sales[Is_Returned] = 0
+)
+
+Total Profit = SUM(fact_sales[Profit])
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Sales], 0)
+
+Total Orders = DISTINCTCOUNT(fact_sales[Transaction_ID])
+
+Total Units Sold = SUM(fact_sales[Quantity])
+
+Average Order Value =
+DIVIDE([Total Sales], [Total Orders], 0)
+
+Return Rate % =
+DIVIDE(
+    CALCULATE([Total Orders], fact_sales[Is_Returned] = 1),
+    [Total Orders],
+    0
+)
+
+Avg Customer Rating = AVERAGE(fact_sales[Customer_Rating])
+
+Avg Delivery Days = AVERAGE(fact_sales[Delivery_Days])
+
+MoM Sales Growth % =
+VAR CurrentSales = [Total Sales]
+VAR PrevMonthSales = CALCULATE([Total Sales], DATEADD(dim_date[Full_Date], -1, MONTH))
+RETURN
+    DIVIDE(CurrentSales - PrevMonthSales, PrevMonthSales, BLANK())
+
+YTD Cumulative Sales =
+TOTALYTD([Total Sales], dim_date[Full_Date])
+
+Product Sales Rank =
+RANKX(
+    ALLSELECTED(dim_product[Product_Name]),
+    [Total Sales],
+    ,
+    DESC,
+    DENSE
+)
